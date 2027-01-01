@@ -11,3 +11,11 @@ cd calm-weather-2
 ```
 
 There are no dependencies to install or build steps to run yet.
+
+## Tests
+
+The sample code needs Python 3.10 or later and no other dependencies. Run the tests from the repository root:
+
+```sh
+python -m unittest discover -s tests -t .
+```
