@@ -1,0 +1,34 @@
+# Simple single-container run: app only, no Redis/Nginx/worker.
+# Usage: docker-compose -f docker-compose.simple.yml up --build
+# Then open http://localhost:5000
+
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: calm-app
+    ports:
+      - "5000:5000"
+    volumes:
+      # Persist DB and model data
+      - calm_simple_data:/app/data
+    environment:
+      - FLASK_ENV=production
+      - PORT=5000
+      - DB_PATH=/app/data/tornado_predictions.db
+      # Optional: add below or use a .env file (docker-compose will load .env automatically)
+      # - OPENAI_API_KEY=your_key
+      # - ML_SCAN_INTERVAL_SECONDS=300
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  calm_simple_data:

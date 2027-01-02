@@ -1,0 +1,23 @@
+{
+  "input_shape": [
+    120,
+    120,
+    2
+  ],
+  "embed_dim": 128,
+  "channels": [
+    "DBZ",
+    "VEL"
+  ],
+  "dbz_mean": 18.0,
+  "dbz_std": 25.0,
+  "vel_mean": 0.0,
+  "vel_std": 20.0,
+  "val_auc": 0.9070262947445786,
+  "n_train": 136312,
+  "n_val": 18589,
+  "val_year": "cache_split",
+  "framework": "pytorch",
+  "keras_branch": "/app/models/saved/tornet_radar_branch.h5",
+  "converted_from": "/app/models/saved/tornet_radar_weights.npz"
+}

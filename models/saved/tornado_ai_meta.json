@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "last_trained_utc": "2026-05-07T14:21:21.378736Z",
+  "validation_accuracy": 40.34,
+  "samples_used": 4081,
+  "epochs_completed": 38,
+  "trigger": "validation_based",
+  "radar_source": "nexrad_l3_srv",
+  "retrain_recommended": true
+}

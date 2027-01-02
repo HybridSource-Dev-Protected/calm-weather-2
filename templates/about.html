@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - CALM Tornado Risk Assessment</title>
+    
+    <!-- PWA meta tags -->
+    <meta name="description" content="CALM: Climate Assessment & Logging Monitor with severe weather forecasting and real-time radar">
+    <meta name="theme-color" content="#0a0e17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CALM">
+    
+    <!-- PWA icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/logo.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo.jpg') }}">
+    
+    <!-- Stylesheets -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Dark theme (default) */
+            --dark-bg: #121826;
+            --dark-card: #1c2436;
+            --dark-accent: #2a3349;
+            --dark-text: #f3f4f6;
+            --dark-text-secondary: #9ca3af;
+            --dark-border: #374151;
+            --dark-blue: #3b82f6;
+            --dark-green: #10b981;
+            --dark-yellow: #f59e0b;
+            --dark-red: #ef4444;
+            --dark-purple: #8b5cf6;
+            
+            /* Shared colors */
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #60a5fa;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #8b5cf6;
+            
+            /* Derived variables */
+            --bg: var(--dark-bg);
+            --card: var(--dark-card);
+            --accent: var(--dark-accent);
+            --text: var(--dark-text);
+            --text-secondary: var(--dark-text-secondary);
+            --border: var(--dark-border);
+            --blue: var(--dark-blue);
+            --green: var(--dark-green);
+            --yellow: var(--dark-yellow);
+            --red: var(--dark-red);
+            --purple: var(--dark-purple);
+            
+            /* Additional styles */
+            --primary: #3a86ff;
+            --primary-hover: #2a75ff;
+            --card-bg: #1e293b;
+            --border: rgba(255, 255, 255, 0.1);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        /* Model version banner */
+        .ml-version-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, var(--primary-dark), var(--info));
+            color: white;
+            text-align: center;
+            font-size: 12px;
+            padding: 4px 0;
+            z-index: 1100;
+            font-weight: 500;
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        
+        /* Layout elements */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0;
+            width: 100%;
+        }
+        
+        .app-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .app-title {
+            font-weight: 700;
+            font-size: 1.75rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            margin: 0;
+            line-height: 1.4;
+        }
+        
+        /* Navigation links */
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 8px;
+            background-color: var(--accent);
+            transition: all 0.2s ease;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .app-content {
+            flex: 1;
+            padding: 1.5rem;
+        }
+        
+        /* About page specific styles */
+        .about-intro {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .faq-section {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .faq-item {
+            margin-bottom: 2rem;
+            background-color: var(--card);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+        }
+        
+        .faq-question {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .faq-answer {
+            color: var(--text);
+        }
+        
+        /* Footer */
+        .app-footer {
+            background-color: var(--card);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        
+        .footer-link:hover {
+            color: var(--primary);
+        }
+        
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .app-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Model version banner -->
+    <div class="ml-version-banner">
+        CALM – Model tornado risk and severe weather indices
+    </div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header" style="margin-top: 24px;">
+            <div class="d-flex align-items-center">
+                <div>
+                    <h1 class="app-title">CALM</h1>
+                    <div class="text-muted small">Climate Assessment & Logging Monitor</div>
+                </div>
+            </div>
+            
+            <!-- Navigation links -->
+            <div class="nav-links">
+                <a href="/" class="nav-link">
+                    <i class="bi bi-house me-2"></i>
+                    Home
+                </a>
+                <a href="/tornado" class="nav-link">
+                    <i class="bi bi-tornado me-2"></i>
+                    Tornado Map
+                </a>
+                <a href="/model-stats" class="nav-link">
+                    <i class="bi bi-graph-up me-2"></i>
+                    Model
+                </a>
+                <a href="/stats" class="nav-link">
+                    <i class="bi bi-bar-chart-fill me-2"></i>
+                    Risk Estimate Stats
+                </a>
+                <a href="/about" class="nav-link active">
+                    <i class="bi bi-info-circle me-2"></i>
+                    About
+                </a>
+            </div>
+        </header>
+        
+        <!-- Main content -->
+        <main class="app-content">
+            <div class="container">
+                <div class="about-intro">
+                    <h1>About CALM</h1>
+                    <p class="lead">How the tornado risk assessment and severe weather indices system works</p>
+                </div>
+                
+                <div class="faq-section">
+                    <h2 class="mb-4">Frequently Asked Questions</h2>
+                    
+                    <div class="faq-item">
+                        <h3 class="faq-question">Why is there an elevated risk area but nothing on the radar?</h3>
+                        <div class="faq-answer">
+                            <p>Risk estimates combine radar with weather data. The model uses both radar imagery (e.g., from RainViewer) and meteorological indices (CAPE, helicity, wind shear from Open-Meteo and NWS). A risk can appear when:</p>
+                            <ul>
+                                <li>Atmospheric indices are favorable even if radar looks clear at that moment</li>
+                                <li>Radar shows activity that meets the model’s detection threshold</li>
+                                <li>NWS has issued a tornado watch or warning (these are always included)</li>
+                            </ul>
+                            <p>Tornadoes can develop quickly. Always follow official NWS warnings and local emergency guidance regardless of what the map shows.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <h3 class="faq-question">How does the risk assessment system work?</h3>
+                        <div class="faq-answer">
+                            <p>CALM builds risk estimates in layers:</p>
+                            <ol>
+                                <li><strong>Data sources:</strong>
+                                    <ul>
+                                        <li><strong>NWS</strong> – Active alerts (tornado watch/warning, etc.), forecasts, and gridpoint data (US)</li>
+                                        <li><strong>Open-Meteo</strong> – CAPE, wind (e.g., 10 m / 80 m for shear), and optional pressure-level data for soundings and indices</li>
+                                        <li><strong>RainViewer</strong> – Radar imagery used as input to the model</li>
+                                        <li><strong>NEXRAD</strong> – Used for the location panel (sounding, hodograph, indices imagery) when you click a point on the map</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Model analysis:</strong> A deep learning model (radar branch + weather branch) runs on predefined high-priority locations and on a grid where radar shows activity or NWS has tornado watch/warning. It outputs tornado probability and a risk level.</li>
+                                <li><strong>What you see:</strong> Each risk estimate has a formation chance (%), risk level (low/moderate/high/extreme), confidence rating, a short reason (e.g., elevated STP, radar activity), and a valid-until time. You can report “Was this correct?” (tornado / no tornado) to help improve the system.</li>
+                            </ol>
+                            <p>Risk estimates are cached for about 5 minutes; the full model scan over areas and grid runs on a longer interval (e.g., every 15 minutes) to limit load.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <h3 class="faq-question">What algorithm powers the risk estimates?</h3>
+                        <div class="faq-answer">
+                            <p>CALM uses a dual-input neural network:</p>
+                            <ul>
+                                <li><strong>Radar branch:</strong> A CNN based on ResNet that takes radar imagery and extracts features relevant to storm structure and rotation.</li>
+                                <li><strong>Weather branch:</strong> Dense layers that take meteorological inputs (CAPE, helicity, wind shear, etc.) and output tornado probability and severity.</li>
+                                <li><strong>Combined output:</strong> When both are available, the model merges radar and weather features to produce the final probability and risk level. The system can also run in weather-only mode (e.g., when radar is unavailable or for validation-based retraining).</li>
+                            </ul>
+                            <p><strong>Training and updates:</strong> The model can be retrained using validated risk estimate outcomes. Risk estimates are compared to NWS tornado reports for validation. On the Model page you can check if retraining is recommended and trigger a validation-based retrain. A scheduled job can also run validation and retrain when appropriate.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <h3 class="faq-question">What do the risk levels mean?</h3>
+                        <div class="faq-answer">
+                            <p>The app shows four risk levels (low, moderate, high, extreme) and a formation chance (%). Higher formation chance and higher risk level indicate greater model-assessed probability of tornado development. Approximate guidance:</p>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-bordered" style="background-color: var(--card); color: var(--text);">
+                                    <thead>
+                                        <tr>
+                                            <th>Risk Level</th>
+                                            <th>Typical formation chance</th>
+                                            <th>Recommended action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="badge bg-success">Low</span></td>
+                                            <td>Lower probability</td>
+                                            <td>Stay weather aware; normal activities</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-warning text-dark">Moderate</span></td>
+                                            <td>Moderate probability</td>
+                                            <td>Monitor weather; be prepared to take shelter</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-danger">High</span></td>
+                                            <td>Higher probability</td>
+                                            <td>Stay alert; have a shelter plan; follow official warnings</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge" style="background-color: purple;">Extreme</span></td>
+                                            <td>Highest probability</td>
+                                            <td>Take immediate action; follow NWS and local emergency guidance</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <p class="mt-3">Formation chance is derived from the model using CAPE, helicity, wind shear, and radar inputs. Even low risk does not mean zero chance. Always follow official NWS warnings and local emergency management.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <h3 class="faq-question">What are CAPE, helicity, and wind shear?</h3>
+                        <div class="faq-answer">
+                            <p>These are standard meteorological indices used to assess severe weather and tornado potential. CALM shows them in the map popups, in the location panel (sounding/indices), and in exports.</p>
+                            
+                            <h5>CAPE (Convective Available Potential Energy)</h5>
+                            <p>CAPE (J/kg) measures atmospheric instability. In CALM it can come from: <strong>profile</strong> (pressure-level sounding, MUCAPE via MetPy – highest confidence), <strong>model</strong> (Open-Meteo hourly CAPE), or <strong>estimate</strong> (e.g. from NWS temp/dewpoint). Higher values generally mean more instability and storm potential.</p>
+                            
+                            <h5>Helicity and SRH</h5>
+                            <p>Helicity (m²/s²) indicates rotation potential in the updraft. The app may show 0–3 km SRH and, when available, 0–1 km SRH from the pressure-level profile (MetPy).</p>
+                            
+                            <h5>Wind shear</h5>
+                            <p>Wind shear (knots) is the change in wind with height. CALM uses 10 m vs 80 m wind when available, and can show 0–6 km shear from the profile. Shear helps organize storms and supports supercells.</p>
+                            
+                            <p>Indices may also include <strong>STP</strong> (Significant Tornado Parameter) and <strong>SCP</strong> (Supercell Composite) from MetPy when pressure-level data exists. The model uses CAPE, helicity, and shear (and radar) together for its probability output.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Sources & Acknowledgments -->
+                <div class="row mt-5">
+                    <div class="col-12">
+                        <h2 class="mb-4">Data Sources &amp; Acknowledgments</h2>
+                        <div class="row g-3">
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100" style="background:var(--card);border:1px solid var(--border);">
+                                    <div class="card-body">
+                                        <h5 class="card-title">RainViewer</h5>
+                                        <p class="card-text small text-muted">Global radar composite imagery used as visual input to the ML model's radar branch. Provides near-real-time precipitation and storm structure data worldwide.</p>
+                                        <a href="https://www.rainviewer.com" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">rainviewer.com</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100" style="background:var(--card);border:1px solid var(--border);">
+                                    <div class="card-body">
+                                        <h5 class="card-title">MetPy</h5>
+                                        <p class="card-text small text-muted">Python library for meteorological calculations. Used for MUCAPE, 0–1/0–3 km SRH (with Bunkers storm motion), 0–6 km bulk shear, STP, SCP, LCL, and hodograph computations from pressure-level profiles.</p>
+                                        <a href="https://unidata.github.io/MetPy" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">unidata.github.io/MetPy</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100" style="background:var(--card);border:1px solid var(--border);">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Open-Meteo</h5>
+                                        <p class="card-text small text-muted">Free weather API providing hourly surface forecasts and pressure-level profiles (wind, temperature, dewpoint, geopotential height) used for all indices calculations.</p>
+                                        <a href="https://open-meteo.com" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">open-meteo.com</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100" style="background:var(--card);border:1px solid var(--border);">
+                                    <div class="card-body">
+                                        <h5 class="card-title">NOAA / NWS</h5>
+                                        <p class="card-text small text-muted">Active tornado watches and warnings, gridpoint forecasts, and storm report data used for alert overlays and risk estimate validation.</p>
+                                        <a href="https://www.weather.gov" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">weather.gov</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100" style="background:var(--card);border:1px solid var(--border);">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Leaflet &amp; OpenStreetMap</h5>
+                                        <p class="card-text small text-muted">Interactive map rendering. OpenStreetMap contributors provide the base tile layer; Leaflet provides the JavaScript mapping library.</p>
+                                        <a href="https://leafletjs.com" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary me-1">leafletjs.com</a>
+                                        <a href="https://www.openstreetmap.org" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">openstreetmap.org</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100" style="background:var(--card);border:1px solid var(--border);">
+                                    <div class="card-body">
+                                        <h5 class="card-title">TensorFlow / Keras</h5>
+                                        <p class="card-text small text-muted">Deep learning framework powering the dual-branch neural network (ResNet50V2 radar branch + dense weather branch) for tornado probability and severity estimation.</p>
+                                        <a href="https://www.tensorflow.org" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">tensorflow.org</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-links">
+                <a href="/" class="footer-link">Home</a>
+                <a href="/tornado" class="footer-link">Tornado Map</a>
+                <a href="/model-stats" class="footer-link">Model</a>
+                <a href="/stats" class="footer-link">Risk Estimate Stats</a>
+                <a href="/about" class="footer-link">About</a>
+            </div>
+            <div class="copyright">
+                CALM – Climate Assessment &amp; Logging Monitor
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

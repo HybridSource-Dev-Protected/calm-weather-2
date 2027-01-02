@@ -1,0 +1,24 @@
+{
+  "name": "CALM - Climate Assessment & Logging Monitor",
+  "short_name": "CALM",
+  "description": "Tornado risk visualization with real-time radar and ML predictions",
+  "start_url": "/tornado",
+  "display": "standalone",
+  "background_color": "#0a0e17",
+  "theme_color": "#3b82f6",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/images/logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/images/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

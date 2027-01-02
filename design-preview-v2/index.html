@@ -1,0 +1,151 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0a0e17" />
+  <title>CALM — Live Tornado Risk Map & Severe Weather Tracker</title>
+  <meta name="description" content="Free real-time tornado risk map for the United States: live NEXRAD radar, official NWS warnings, GOES satellite lightning, and storm risk estimates from weather and radar data updated every scan." />
+  <link rel="canonical" href="https://calmweather.io/" />
+  <!-- Open Graph / Twitter cards -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CALM" />
+  <meta property="og:title" content="CALM — Live Tornado Risk Map & Severe Weather Tracker" />
+  <meta property="og:description" content="Real-time tornado risk estimates, live radar, NWS alerts, and satellite lightning — free, in your browser." />
+  <meta property="og:url" content="https://calmweather.io/" />
+  <meta property="og:image" content="https://calmweather.io/static/images/calm-logo.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="CALM — Live Tornado Risk Map & Severe Weather Tracker" />
+  <meta name="twitter:description" content="Real-time tornado risk estimates, live radar, NWS alerts, and satellite lightning — free, in your browser." />
+  <meta name="twitter:image" content="https://calmweather.io/static/images/calm-logo.png" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"CALM","alternateName":"Climate Assessment & Logging Monitor","url":"https://calmweather.io/","applicationCategory":"Weather","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Real-time tornado risk map with live NEXRAD radar, NWS warnings, GOES satellite lightning, and storm risk estimates from weather and radar data for the United States."}
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P6GCMR5CRR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-P6GCMR5CRR');
+  </script>
+  <link rel="icon" type="image/jpeg" href="/preview/favicon" />
+  <link rel="apple-touch-icon" href="/static/images/calm-logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/calm-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Command Center type: Space Grotesk for UI, JetBrains Mono for every numeral / time / coordinate -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; padding: 0; background: #0a0e17; color: #f3f4f6; }
+    body { font-family: "Space Grotesk", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: #3b82f6; text-decoration: none; }
+    a:hover { color: #60a5fa; }
+
+    /* ── Command Center motion vocabulary ──────────────────────────────── */
+    @keyframes ring    { 0% { transform: scale(.6); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }
+    @keyframes sweep   { to { transform: rotate(360deg) } }
+    @keyframes grow    { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+    @keyframes growX   { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+    @keyframes rise    { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: translateY(0) } }
+    @keyframes fade    { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes blink   { 0%, 100% { opacity: 1 } 50% { opacity: .25 } }
+    @keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+    @keyframes drift   { 0%, 100% { transform: translate(0,0) rotate(-30deg) } 50% { transform: translate(14px,-8px) rotate(-30deg) } }
+    @keyframes glow    { 0%, 100% { box-shadow: 0 0 18px rgba(220,38,38,.35) } 50% { box-shadow: 0 0 42px rgba(220,38,38,.75) } }
+    @keyframes pop     { from { transform: scale(0); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+    @keyframes flow    { from { background-position: 0 0 } to { background-position: 40px 0 } }
+    @keyframes orbit   { to { transform: rotate(360deg) } }
+
+    /* Legacy names still used by shared primitives (loading indicator, toasts) */
+    @keyframes calmPulse      { 0% { box-shadow: 0 0 0 0 currentColor } 70% { box-shadow: 0 0 0 8px rgba(0,0,0,0) } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0) } }
+    @keyframes calmRadarSweep { 0% { transform: rotate(0deg) } 100% { transform: rotate(360deg) } }
+    @keyframes calmRadarPing  { 0% { transform: scale(0.8); opacity: 0.9 } 70% { transform: scale(1.8); opacity: 0 } 100% { transform: scale(0.8); opacity: 0 } }
+    @keyframes calmDotBounce  { 0%, 80%, 100% { transform: translateY(0); opacity: 0.35 } 40% { transform: translateY(-4px); opacity: 1 } }
+    @keyframes calmToastIn    { 0% { transform: translateY(-14px); opacity: 0 } 100% { transform: translateY(0); opacity: 1 } }
+
+    /* Honour reduced motion: keep fades/rises, neutralise the continuous effects.
+       Re-declaring the keyframes inside the media query makes every inline
+       `animation: ring …` a no-op without touching component code. */
+    @media (prefers-reduced-motion: reduce) {
+      @keyframes ring    { from { opacity: 0 } to { opacity: 0 } }
+      @keyframes sweep   { from { transform: none } to { transform: none } }
+      @keyframes glow    { from { box-shadow: 0 0 18px rgba(220,38,38,.35) } to { box-shadow: 0 0 18px rgba(220,38,38,.35) } }
+      @keyframes shimmer { from { background-position: 0 0 } to { background-position: 0 0 } }
+      @keyframes drift   { from { transform: rotate(-30deg) } to { transform: rotate(-30deg) } }
+      @keyframes orbit   { from { transform: none } to { transform: none } }
+      @keyframes flow    { from { background-position: 0 0 } to { background-position: 0 0 } }
+      @keyframes blink   { from { opacity: 1 } to { opacity: 1 } }
+      @keyframes calmPulse { from { box-shadow: none } to { box-shadow: none } }
+      /* The entry animations must resolve to their FINAL state here, not be left
+         out. Each is used with a delay and animation-fill-mode:both, which holds
+         the `from` state while the delay runs — so a bar would sit at scaleX(0)
+         and a card at opacity 0 until it started. Pinning both ends to the
+         finished state means content is simply present, with no motion. */
+      @keyframes growX   { from { transform: scaleX(1) } to { transform: scaleX(1) } }
+      @keyframes grow    { from { transform: scaleY(1) } to { transform: scaleY(1) } }
+      @keyframes pop     { from { transform: scale(1); opacity: 1 } to { transform: scale(1); opacity: 1 } }
+      @keyframes rise    { from { opacity: 1; transform: none } to { opacity: 1; transform: none } }
+      @keyframes fade    { from { opacity: 1 } to { opacity: 1 } }
+    }
+
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.22); border-radius: 5px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    #root { padding-top: 0; }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin=""></script>
+  <style>
+    .leaflet-popup-content-wrapper { font-family: "Space Grotesk", system-ui, sans-serif; border-radius: 10px; background: rgba(10,14,23,.92); color: #f3f4f6; border: 1px solid #1e2a3a; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+    .leaflet-popup-tip { background: rgba(10,14,23,.92); }
+    .leaflet-popup-content { margin: 10px 14px; }
+    .leaflet-container { font-family: "Space Grotesk", system-ui, sans-serif; background: #0d1320; }
+    .leaflet-control-attribution { background: rgba(10,14,23,.7) !important; color: #6b7280 !important; font-family: "JetBrains Mono", monospace; font-size: 9px !important; }
+    .leaflet-control-attribution a { color: #9ca3af !important; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>
+    <h1>CALM — Live Tornado Risk Map &amp; Severe Weather Tracker</h1>
+    <p>CALM combines live NEXRAD radar, official National Weather Service warnings, GOES satellite lightning, and tornado risk estimates from weather and radar data on one free real-time map of the United States. The interactive map requires JavaScript — or explore the
+    <a href="/tornado">tornado tracker</a>, <a href="/stats">accuracy statistics</a>, and <a href="/about">how CALM works</a>.</p>
+  </noscript>
+
+  <!-- Component scripts — loaded and transpiled by Babel Standalone at runtime.
+       Order matters: dependencies must appear before dependents.
+       Absolute /preview2/js/ paths mean this bundle renders identically whether
+       it is served from /preview2 (side-by-side review) or /preview (CALM_UI_V2=1). -->
+  <script type="text/babel" data-presets="react" src="/preview2/js/constants.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/utils.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/hooks.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/MapIllustration.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/LiveRadarMap.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/Chip.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/CommandCenter.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/TopBar.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/MapControls.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/StormPanel.js?v=cc5"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/AlertOverlay.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/AlertsScreen.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/narrativeLib.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/DetailScreen.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/StatsScreen.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/AboutScreen.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/TermsScreen.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/TweaksPanel.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/LocationInspectModal.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/SpcOutlookModal.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/MapScreen.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/LightningCard.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/HomeScreen.js?v=cc4"></script>
+  <script type="text/babel" data-presets="react" src="/preview2/js/App.js?v=cc4"></script>
+</body>
+</html>

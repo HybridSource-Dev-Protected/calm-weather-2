@@ -1,0 +1,40 @@
+# Node
+node_modules
+frontend/node_modules
+
+# Virtual env and Python cache
+.venv
+venv
+__pycache__
+*.py[cod]
+*.pyo
+.pytest_cache
+.mypy_cache
+*.egg-info
+.eggs
+
+# Env and secrets (mount or pass at run time)
+.env
+.env.*
+!.env.example
+
+# Git and IDE
+.git
+.gitignore
+.cursor
+.vscode
+*.md
+!README.md
+
+# Large data (mount as volumes if needed); keep models/saved/*.h5 so image can ship with trained model
+data/tornet
+data/tornet_download
+radar_snapshots
+*.nc
+*.db
+
+# Logs and temp
+*.log
+tmp
+temp
+.DS_Store

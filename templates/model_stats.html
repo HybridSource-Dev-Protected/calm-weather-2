@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALM - Model Statistics</title>
+    
+    <!-- PWA meta tags -->
+    <meta name="description" content="Climate Assessment & Logging Monitor: Model Performance Statistics and Training Data">
+    <meta name="theme-color" content="#0a0e17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CALM">
+    
+    <!-- PWA icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/logo.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo.jpg') }}">
+    
+    <!-- Stylesheets -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom styling for the app -->
+    <style>
+        :root {
+            /* Dark theme (default) */
+            --dark-bg: #121826;
+            --dark-card: #1c2436;
+            --dark-accent: #2a3349;
+            --dark-text: #f3f4f6;
+            --dark-text-secondary: #9ca3af;
+            --dark-border: #374151;
+            --dark-blue: #3b82f6;
+            --dark-green: #10b981;
+            --dark-yellow: #f59e0b;
+            --dark-red: #ef4444;
+            --dark-purple: #8b5cf6;
+            
+            /* Light theme */
+            --light-bg: #f9fafb;
+            --light-card: #ffffff;
+            --light-accent: #f3f4f6;
+            --light-text: #111827;
+            --light-text-secondary: #4b5563;
+            --light-border: #e5e7eb;
+            --light-blue: #3b82f6;
+            --light-green: #10b981;
+            --light-yellow: #f59e0b;
+            --light-red: #ef4444;
+            --light-purple: #8b5cf6;
+            
+            /* Shared colors */
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #60a5fa;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #8b5cf6;
+            
+            /* Derived variables - will change with theme */
+            --bg: var(--dark-bg);
+            --card: var(--dark-card);
+            --accent: var(--dark-accent);
+            --text: var(--dark-text);
+            --text-secondary: var(--dark-text-secondary);
+            --border: var(--dark-border);
+            --blue: var(--dark-blue);
+            --green: var(--dark-green);
+            --yellow: var(--dark-yellow);
+            --red: var(--dark-red);
+            --purple: var(--dark-purple);
+        }
+        
+        /* Light theme overrides */
+        [data-bs-theme="light"] {
+            --bg: var(--light-bg);
+            --card: var(--light-card);
+            --accent: var(--light-accent);
+            --text: var(--light-text);
+            --text-secondary: var(--light-text-secondary);
+            --border: var(--light-border);
+            --blue: var(--light-blue);
+            --green: var(--light-green);
+            --yellow: var(--light-yellow);
+            --red: var(--light-red);
+            --purple: var(--light-purple);
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        
+        /* Layout elements */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0;
+            width: 100%;
+        }
+        
+        .app-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .app-title {
+            font-weight: 700;
+            font-size: 1.75rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            margin: 0;
+            line-height: 1.4;
+        }
+        
+        .app-content {
+            flex: 1;
+            display: flex;
+            padding: 1.5rem;
+        }
+
+        /* Card styling */
+        .stat-card {
+            background-color: var(--card);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+        
+        .stat-card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text);
+            margin: 0;
+        }
+        
+        .stat-card-icon {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Table styling */
+        .stats-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .stats-table th {
+            background-color: var(--accent);
+            padding: 12px 15px;
+            font-weight: 600;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .stats-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .stats-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .stats-table tr:nth-child(even) {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Chart container */
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        /* Stats sections */
+        .stats-section {
+            margin-bottom: 40px;
+        }
+        
+        .stats-section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        /* Back button */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: var(--accent);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        /* Model version banner */
+        .ml-version-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, var(--primary-dark), var(--info));
+            color: white;
+            text-align: center;
+            font-size: 12px;
+            padding: 4px 0;
+            z-index: 1100;
+            font-weight: 500;
+        }
+        
+        /* Navigation links */
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 8px;
+            background-color: var(--accent);
+            transition: all 0.2s ease;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Model version banner -->
+    <div class="ml-version-banner" id="modelBanner">
+        CALM Tornado Model – Model &amp; System Info
+    </div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header" style="margin-top: 24px;">
+            <div class="d-flex align-items-center">
+                <div>
+                    <h1 class="app-title">CALM</h1>
+                    <div class="text-muted small">Climate Assessment & Logging Monitor</div>
+                </div>
+            </div>
+            
+            <!-- Navigation links -->
+            <div class="nav-links">
+                <a href="/" class="nav-link">
+                    <i class="bi bi-house me-2"></i>
+                    Home
+                </a>
+                <a href="/tornado" class="nav-link">
+                    <i class="bi bi-tornado me-2"></i>
+                    Tornado Map
+                </a>
+                <a href="/model-stats" class="nav-link active">
+                    <i class="bi bi-graph-up me-2"></i>
+                    Model
+                </a>
+                <a href="/stats" class="nav-link">
+                    <i class="bi bi-bar-chart-fill me-2"></i>
+                    Prediction Stats
+                </a>
+                <a href="/about" class="nav-link">
+                    <i class="bi bi-info-circle me-2"></i>
+                    About
+                </a>
+            </div>
+        </header>
+        
+        <!-- Main content -->
+        <main class="container py-4">
+            <!-- Current Model & Integrations -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="stats-section">
+                        <h2 class="stats-section-title">Current Model &amp; Integrations</h2>
+                        <div class="stat-card mb-3" id="modelInfoCard">
+                            <div class="stat-description">Loading…</div>
+                        </div>
+                        <!-- Model updates: last trained, version, accuracy, check retrain, start retrain -->
+                        <div class="stat-card mb-3" id="modelUpdatesCard">
+                            <div class="stat-card-header">
+                                <h3 class="stat-card-title">Model updates</h3>
+                            </div>
+                            <div id="modelStatusFields" class="mb-3">
+                                <p class="mb-1"><strong>Last trained:</strong> <span id="modelLastTrained">—</span></p>
+                                <p class="mb-1"><strong>Version:</strong> <span id="modelVersion">—</span></p>
+                                <p class="mb-1"><strong>Baseline accuracy:</strong> <span id="modelBaselineAccuracy">—</span></p>
+                                <p class="mb-2 text-muted small" id="modelRetrainMessage"></p>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="btnCheckRetrain">Check if retrain needed</button>
+                                <button type="button" class="btn btn-outline-success btn-sm" id="btnStartRetrain">Start retrain (validation data)</button>
+                            </div>
+                        </div>
+                        <div class="stat-card" id="integrationsCard">
+                            <div class="stat-card-header">
+                                <h3 class="stat-card-title">Data sources</h3>
+                            </div>
+                            <ul class="list-unstyled mb-0" id="integrationsList">
+                                <li class="stat-description">Loading…</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overview Section (live when validations exist) -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="stats-section">
+                        <h2 class="stats-section-title">Model Performance Overview</h2>
+                        <p class="stat-description mb-3">Numbers below are from the validation database when predictions are checked against actual NWS tornado reports. Until validations exist, reference targets are shown.</p>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-card-header">
+                                        <h3 class="stat-card-title">Accuracy</h3>
+                                        <i class="fas fa-bullseye stat-card-icon"></i>
+                                    </div>
+                                    <div class="stat-value" id="overview-accuracy">—</div>
+                                    <div class="stat-description">Overall accuracy (validated predictions)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-card-header">
+                                        <h3 class="stat-card-title">Validated</h3>
+                                        <i class="fas fa-check-double stat-card-icon"></i>
+                                    </div>
+                                    <div class="stat-value" id="overview-validated">—</div>
+                                    <div class="stat-description">Model predictions with validation results</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-card-header">
+                                        <h3 class="stat-card-title">Correct</h3>
+                                        <i class="fas fa-check stat-card-icon"></i>
+                                    </div>
+                                    <div class="stat-value" id="overview-correct">—</div>
+                                    <div class="stat-description">Correct predictions (validated)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-card-header">
+                                        <h3 class="stat-card-title">Total model predictions</h3>
+                                        <i class="fas fa-database stat-card-icon"></i>
+                                    </div>
+                                    <div class="stat-value" id="overview-total">—</div>
+                                    <div class="stat-description">Total model predictions in database</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model summary (what the system actually uses) -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="stats-section">
+                        <h2 class="stats-section-title">Model Summary</h2>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <div class="stat-card-header">
+                                        <h3 class="stat-card-title">Inputs</h3>
+                                        <i class="fas fa-database stat-card-icon"></i>
+                                    </div>
+                                    <div class="stat-value">Radar + Weather</div>
+                                    <div class="stat-description">ResNet50V2 (radar imagery) + 10 weather features (CAPE, shear, etc.)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <div class="stat-card-header">
+                                        <h3 class="stat-card-title">Outputs</h3>
+                                        <i class="fas fa-brain stat-card-icon"></i>
+                                    </div>
+                                    <div class="stat-value">Probability + Severity</div>
+                                    <div class="stat-description">Tornado probability (sigmoid) and risk level (low/moderate/high/extreme)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <div class="stat-card-header">
+                                        <h3 class="stat-card-title">Validation</h3>
+                                        <i class="fas fa-clock stat-card-icon"></i>
+                                    </div>
+                                    <div class="stat-value">NWS reports</div>
+                                    <div class="stat-description">Predictions checked against actual NWS tornado events. See <a href="/stats">Prediction Stats</a> for accuracy.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training history -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="stats-section">
+                        <h2 class="stats-section-title">Training history</h2>
+                        <p class="stat-description mb-3">Recent training runs (manual or validation-based retrain).</p>
+                        <div id="training-history-block">
+                            <div class="stat-description">Loading…</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Validations (from database) -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="stats-section">
+                        <h2 class="stats-section-title">Recent Validations</h2>
+                        <p class="stat-description mb-3">Predictions validated against actual NWS tornado reports. Full history on <a href="/stats">Prediction Stats</a>.</p>
+                        <div id="recent-validations-block">
+                            <div class="stat-description">Loading…</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadModelInfo();
+            loadModelStatus();
+            loadTrainingHistory();
+            loadStats();
+            const themeSwitch = document.getElementById('themeSwitch');
+            if (themeSwitch) {
+                themeSwitch.addEventListener('change', function() {
+                    document.documentElement.setAttribute('data-bs-theme', this.checked ? 'light' : 'dark');
+                });
+            }
+            const btnCheckRetrain = document.getElementById('btnCheckRetrain');
+            if (btnCheckRetrain) {
+                btnCheckRetrain.addEventListener('click', function() {
+                    btnCheckRetrain.disabled = true;
+                    fetch('/api/model/check-retrain')
+                        .then(function(r) { return r.json(); })
+                        .then(function(data) {
+                            var el = document.getElementById('modelRetrainMessage');
+                            if (data.error) {
+                                el.textContent = 'Error: ' + data.error;
+                                el.classList.remove('text-success', 'text-warning');
+                                el.classList.add('text-danger');
+                            } else {
+                                el.textContent = data.message || '';
+                                el.classList.remove('text-danger');
+                                el.classList.add(data.retrain_needed ? 'text-warning' : 'text-success');
+                            }
+                        })
+                        .catch(function() {
+                            document.getElementById('modelRetrainMessage').textContent = 'Request failed.';
+                            document.getElementById('modelRetrainMessage').classList.add('text-danger');
+                        })
+                        .finally(function() { btnCheckRetrain.disabled = false; });
+                });
+            }
+            const btnStartRetrain = document.getElementById('btnStartRetrain');
+            if (btnStartRetrain) {
+                btnStartRetrain.addEventListener('click', function() {
+                    btnStartRetrain.disabled = true;
+                    document.getElementById('modelRetrainMessage').textContent = 'Retraining…';
+                    document.getElementById('modelRetrainMessage').classList.remove('text-success', 'text-warning', 'text-danger');
+                    fetch('/api/model/retrain-from-validation', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+                        .then(function(r) { return r.json(); })
+                        .then(function(data) {
+                            var el = document.getElementById('modelRetrainMessage');
+                            el.textContent = data.message || (data.error ? data.error : 'Done.');
+                            el.classList.remove('text-success', 'text-warning');
+                            el.classList.add(data.status === 'success' ? 'text-success' : 'text-danger');
+                            if (data.status === 'success') loadModelStatus();
+                        })
+                        .catch(function() {
+                            document.getElementById('modelRetrainMessage').textContent = 'Request failed.';
+                            document.getElementById('modelRetrainMessage').classList.add('text-danger');
+                        })
+                        .finally(function() { btnStartRetrain.disabled = false; });
+                });
+            }
+        });
+
+        function loadModelStatus() {
+            fetch('/api/model/status')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.error) return;
+                    document.getElementById('modelLastTrained').textContent = data.last_trained_utc ? new Date(data.last_trained_utc).toLocaleString() : '—';
+                    document.getElementById('modelVersion').textContent = data.version != null ? data.version : '—';
+                    document.getElementById('modelBaselineAccuracy').textContent = data.baseline_accuracy != null ? data.baseline_accuracy + '%' : '—';
+                })
+                .catch(function() {});
+        }
+
+        function loadTrainingHistory() {
+            fetch('/api/model/training-history')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    var block = document.getElementById('training-history-block');
+                    if (data.error) {
+                        block.innerHTML = '<p class="text-muted">Could not load training history.</p>';
+                        return;
+                    }
+                    var history = data.history || [];
+                    if (history.length === 0) {
+                        block.innerHTML = '<p class="text-muted">No training runs recorded yet.</p>';
+                        return;
+                    }
+                    var rows = history.slice(-20).reverse().map(function(r) {
+                        var date = r.date ? new Date(r.date).toLocaleString() : '—';
+                        var acc = r.validation_accuracy != null ? r.validation_accuracy + '%' : '—';
+                        var samples = r.samples_used != null ? r.samples_used : '—';
+                        var trigger = r.trigger || '—';
+                        return '<tr><td>' + date + '</td><td>' + acc + '</td><td>' + samples + '</td><td>' + trigger + '</td></tr>';
+                    }).join('');
+                    block.innerHTML = '<div class="table-responsive"><table class="stats-table"><thead><tr><th>Date</th><th>Validation accuracy</th><th>Samples</th><th>Trigger</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+                })
+                .catch(function() {
+                    document.getElementById('training-history-block').innerHTML = '<p class="text-muted">Could not load training history.</p>';
+                });
+        }
+
+        function loadModelInfo() {
+            fetch('/api/model/info')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.status !== 'success') return;
+                    const card = document.getElementById('modelInfoCard');
+                    const m = data;
+                    card.innerHTML = '<div class="stat-card-header"><h3 class="stat-card-title">Tornado model</h3></div>' +
+                        '<p class="mb-1"><strong>Status:</strong> ' + (m.model_loaded ? 'Loaded' : 'Not loaded') + '</p>' +
+                        '<p class="mb-1"><strong>Weights:</strong> ' + (m.model_saved_to_disk ? 'Saved to disk (trained)' : 'In-memory only (no saved weights yet)') + '</p>' +
+                        '<p class="mb-0 stat-description">' + (m.architecture || '') + '</p>';
+                    const list = document.getElementById('integrationsList');
+                    if (m.data_sources && m.data_sources.length) {
+                        list.innerHTML = m.data_sources.map(function(s) {
+                            return '<li class="mb-2"><strong>' + s.name + '</strong> – ' + (s.description || '') + '</li>';
+                        }).join('');
+                    }
+                })
+                .catch(function() {
+                    document.getElementById('modelInfoCard').innerHTML = '<div class="stat-description">Could not load model info.</div>';
+                    document.getElementById('integrationsList').innerHTML = '<li class="stat-description">Could not load integrations.</li>';
+                });
+        }
+
+        function loadStats() {
+            fetch('/api/tornado/stats')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.status !== 'success' || !data.statistics) return;
+                    const s = data.statistics;
+                    document.getElementById('overview-accuracy').textContent = s.validated_count > 0 ? s.all_time_accuracy.toFixed(1) + '%' : '—';
+                    document.getElementById('overview-validated').textContent = s.validated_count;
+                    document.getElementById('overview-correct').textContent = s.correct_count;
+                    document.getElementById('overview-total').textContent = s.ml_predictions;
+                    const block = document.getElementById('recent-validations-block');
+                    if (!s.recent_validations || s.recent_validations.length === 0) {
+                        block.innerHTML = '<p class="text-muted">No validations yet. Validations are created when predictions are checked against NWS tornado reports.</p>';
+                    } else {
+                        block.innerHTML = '<div class="table-responsive"><table class="stats-table"><thead><tr><th>Location</th><th>Risk</th><th>Chance</th><th>Result</th><th>Time</th></tr></thead><tbody>' +
+                            s.recent_validations.map(function(v) {
+                                return '<tr><td>' + (v.location || '—') + '</td><td>' + (v.risk_level || '—') + '</td><td>' + (v.formation_chance != null ? v.formation_chance + '%' : '—') + '</td><td><span class="badge ' + (v.was_correct ? 'bg-success' : 'bg-danger') + '">' + (v.was_correct ? 'Correct' : 'Incorrect') + '</span></td><td>' + (v.prediction_time ? new Date(v.prediction_time).toLocaleString() : '—') + '</td></tr>';
+                            }).join('') + '</tbody></table></div>';
+                    }
+                })
+                .catch(function() {
+                    document.getElementById('recent-validations-block').innerHTML = '<p class="text-muted">Could not load validation stats.</p>';
+                });
+        }
+    </script>
+</body>
+</html> 
