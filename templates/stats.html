@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALM - Risk Estimate Statistics</title>
+    
+    <!-- PWA meta tags -->
+    <meta name="description" content="CALM: Climate Assessment & Logging Monitor with severe weather forecasting and real-time radar">
+    <meta name="theme-color" content="#0a0e17">
+    
+    <!-- Stylesheets -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Dark theme (default) */
+            --dark-bg: #121826;
+            --dark-card: #1c2436;
+            --dark-accent: #2a3349;
+            --dark-text: #f3f4f6;
+            --dark-text-secondary: #9ca3af;
+            --dark-border: #374151;
+            --dark-blue: #3b82f6;
+            --dark-green: #10b981;
+            --dark-yellow: #f59e0b;
+            --dark-red: #ef4444;
+            --dark-purple: #8b5cf6;
+            
+            /* Derived variables - will change with theme */
+            --bg: var(--dark-bg);
+            --card: var(--dark-card);
+            --accent: var(--dark-accent);
+            --text: var(--dark-text);
+            --text-secondary: var(--dark-text-secondary);
+            --border: var(--dark-border);
+            --blue: var(--dark-blue);
+            --green: var(--dark-green);
+            --yellow: var(--dark-yellow);
+            --red: var(--dark-red);
+            --purple: var(--dark-purple);
+            
+            /* Additional styles */
+            --primary: #3a86ff;
+            --primary-dark: #2563eb;
+            --primary-hover: #2a75ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #8b5cf6;
+            --body-bg: #0f172a;
+            --card-bg: #1e293b;
+            --border: rgba(255, 255, 255, 0.1);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            padding: 0;
+            margin: 0;
+        }
+        
+        /* Version Banner */
+        .ai-version-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, var(--primary-dark), var(--info));
+            color: white;
+            text-align: center;
+            font-size: 12px;
+            padding: 4px 0;
+            z-index: 1100;
+            font-weight: 500;
+        }
+        
+        /* Layout elements */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0;
+            width: 100%;
+        }
+        
+        .app-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .app-title {
+            font-weight: 700;
+            font-size: 1.75rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            margin: 0;
+            line-height: 1.4;
+        }
+        
+        /* Navigation links */
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 8px;
+            background-color: var(--accent);
+            transition: all 0.2s ease;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .app-content {
+            flex: 1;
+            padding: 1.5rem;
+        }
+        
+        /* Cards */
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            overflow: hidden;
+            height: 100%;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--accent);
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Stats */
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .low-accuracy {
+            color: var(--red);
+        }
+        
+        .medium-accuracy {
+            color: var(--yellow);
+        }
+        
+        .high-accuracy {
+            color: var(--green);
+        }
+        
+        .prediction-item {
+            border-left: 4px solid var(--border);
+            margin-bottom: 10px;
+            padding: 15px;
+            background-color: var(--accent);
+            border-radius: 8px;
+        }
+        
+        .prediction-item.correct {
+            border-left-color: var(--green);
+        }
+        
+        .prediction-item.incorrect {
+            border-left-color: var(--red);
+        }
+        
+        /* Page title */
+        .page-title {
+            font-weight: 700;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(120deg, var(--blue), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* SPC Ground Truth */
+        .spc-table { width:100%; border-collapse:collapse; font-size:13px; }
+        .spc-table th { background:var(--accent); padding:8px 10px; text-align:left; white-space:nowrap; font-weight:600; border-bottom:2px solid var(--border); }
+        .spc-table td { padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+        .spc-table tr:hover td { background:var(--accent); }
+        .spc-table .comments-cell { max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+        .spc-table .comments-cell.expanded { white-space:normal; overflow:visible; }
+        .spc-status-caught    { color:var(--green);  font-weight:700; }
+        .spc-status-near_miss { color:var(--yellow); font-weight:700; }
+        .spc-status-missed    { color:var(--red);    font-weight:700; }
+        .spc-status-maintenance { color:var(--text-secondary); font-weight:700; }
+        .spc-metric-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin-bottom:18px; }
+        .spc-metric-card { background:var(--accent); border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center; }
+        .spc-metric-card .val { font-size:1.8rem; font-weight:700; }
+        .spc-metric-card .val.good { color:var(--green); }
+        .spc-metric-card .val.warn { color:var(--yellow); }
+        .spc-metric-card .val.bad  { color:var(--red); }
+        .spc-metric-card .lbl { font-size:11px; color:var(--text-secondary); margin-top:4px; }
+        .spc-filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px; font-size:13px; }
+        .spc-filters select { background:var(--accent); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 8px; font-size:13px; }
+        .spc-near-pred { font-size:11px; color:var(--text-secondary); margin-top:3px; }
+        .spc-near-pred .dist { color:#4fc3f7; }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 1rem;
+            }
+
+            .app-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Version Banner -->
+    <div class="ai-version-banner">
+        CALM Tornado – Risk Estimate Statistics (validation-based accuracy)
+    </div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header" style="margin-top: 24px;">
+            <div class="d-flex align-items-center">
+                <div>
+                    <h1 class="app-title">CALM</h1>
+                    <div class="text-muted small">Climate Assessment & Logging Monitor</div>
+                </div>
+            </div>
+            
+            <div class="nav-links">
+                <a href="/" class="nav-link">
+                    <i class="bi bi-house me-2"></i>
+                    Home
+                </a>
+                <a href="/tornado" class="nav-link">
+                    <i class="bi bi-tornado me-2"></i>
+                    Tornado Map
+                </a>
+                <a href="/model-stats" class="nav-link">
+                    <i class="bi bi-graph-up me-2"></i>
+                    Model
+                </a>
+                <a href="/stats" class="nav-link active">
+                    <i class="bi bi-bar-chart-fill me-2"></i>
+                    Risk Estimate Stats
+                </a>
+                <a href="/about" class="nav-link">
+                    <i class="bi bi-info-circle me-2"></i>
+                    About
+                </a>
+            </div>
+        </header>
+        
+        <!-- Main content -->
+        <main class="app-content">
+            <h2 class="page-title">Tornado Risk Estimate Statistics</h2>
+            <p class="text-muted mb-4">Accuracy is computed from risk estimates that have been validated against actual NWS tornado reports.</p>
+            
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">Total Risk Estimates</div>
+                        <div class="card-body">
+                            <div class="stat-value" id="total-predictions">—</div>
+                            <div class="small text-muted">Stored in database</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">Validated</div>
+                        <div class="card-body">
+                            <div class="stat-value" id="validated-count">—</div>
+                            <div class="small text-muted">Checked vs NWS reports</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">Correct</div>
+                        <div class="card-body">
+                            <div class="stat-value" id="correct-count">—</div>
+                            <div class="small text-muted">Validated & correct</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Overall Accuracy</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <h5>All-time</h5>
+                                    <div class="stat-value" id="all-time-accuracy">—</div>
+                                    <div class="small text-muted">correct / validated</div>
+                                </div>
+                                <div class="col-6">
+                                    <h5>Last 7 days</h5>
+                                    <div class="stat-value" id="recent-accuracy">—</div>
+                                    <div class="small text-muted" id="recent-accuracy-note">validated in period</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Accuracy by Risk Level</div>
+                        <div class="card-body">
+                            <div class="row" id="risk-accuracy">
+                                <!-- Risk accuracy will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">Recent Validations</div>
+                        <div class="card-body" id="recent-validations">
+                            <!-- Recent validations will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SPC Ground Truth -->
+            <div class="row mt-2">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <span><i class="bi bi-cloud-lightning-rain me-2"></i>SPC Ground Truth — Confirmed Tornado Reports</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="spc-filters">
+                                <label>Period:
+                                    <select id="spc-days">
+                                        <option value="7">7 days</option>
+                                        <option value="30" selected>30 days</option>
+                                        <option value="90">90 days</option>
+                                    </select>
+                                </label>
+                                <label>Status:
+                                    <select id="spc-status">
+                                        <option value="">All</option>
+                                        <option value="caught">Caught</option>
+                                        <option value="near_miss">Near Miss</option>
+                                        <option value="missed">Missed</option>
+                                        <option value="maintenance">Under Maintenance</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="spc-metric-grid" id="spc-metrics"></div>
+                            <div style="overflow-x:auto;">
+                                <table class="spc-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Time (local)</th>
+                                            <th>Location</th>
+                                            <th>EF Rating</th>
+                                            <th>Path (mi)</th>
+                                            <th>Width (yd)</th>
+                                            <th>Fatalities</th>
+                                            <th>Injuries</th>
+                                            <th>CALM Status</th>
+                                            <th>Nearest Risk Estimate</th>
+                                            <th>Comments</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="spc-tbody">
+                                        <tr><td colspan="11" class="text-center text-muted py-4">Loading SPC reports…</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fetch and display statistics when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchStatistics();
+            
+            // Refresh stats every minute
+            setInterval(fetchStatistics, 60000);
+        });
+        
+        function fetchStatistics() {
+            fetch('/api/tornado/stats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        displayStatistics(data.statistics);
+                    } else {
+                        console.error('Error fetching statistics:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching statistics:', error);
+                });
+        }
+        
+        function displayStatistics(stats) {
+            // Update basic statistics
+            document.getElementById('total-predictions').textContent = stats.ml_predictions;
+            document.getElementById('validated-count').textContent = stats.validated_count;
+            document.getElementById('correct-count').textContent = stats.correct_count;
+            
+            // Update accuracy statistics
+            const allTimeAccuracy = document.getElementById('all-time-accuracy');
+            allTimeAccuracy.textContent = stats.all_time_accuracy.toFixed(1) + '%';
+            setAccuracyColor(allTimeAccuracy, stats.all_time_accuracy);
+            
+            const recentAccuracy = document.getElementById('recent-accuracy');
+            const recentNote = document.getElementById('recent-accuracy-note');
+            if (stats.recent_validated === undefined || stats.recent_validated === 0) {
+                recentAccuracy.textContent = 'N/A';
+                recentAccuracy.classList.remove('low-accuracy', 'medium-accuracy', 'high-accuracy');
+                if (recentNote) recentNote.textContent = 'No validations in last 7 days';
+            } else {
+                recentAccuracy.textContent = stats.recent_accuracy.toFixed(1) + '%';
+                setAccuracyColor(recentAccuracy, stats.recent_accuracy);
+                if (recentNote) recentNote.textContent = stats.recent_validated + ' validated in period';
+            }
+            
+            // Update risk level accuracy
+            const riskAccuracyContainer = document.getElementById('risk-accuracy');
+            riskAccuracyContainer.innerHTML = '';
+            
+            for (const [risk, data] of Object.entries(stats.risk_accuracy)) {
+                const col = document.createElement('div');
+                col.className = 'col-3 text-center';
+                
+                const riskTitle = document.createElement('h6');
+                riskTitle.className = 'mb-2';
+                riskTitle.textContent = capitalizeFirstLetter(risk);
+                
+                const accuracyValue = document.createElement('div');
+                accuracyValue.className = 'fs-4 fw-bold';
+                accuracyValue.textContent = data.accuracy.toFixed(1) + '%';
+                setAccuracyColor(accuracyValue, data.accuracy);
+                
+                const totalValue = document.createElement('div');
+                totalValue.className = 'small text-muted';
+                totalValue.textContent = `${data.correct}/${data.total}`;
+                
+                col.appendChild(riskTitle);
+                col.appendChild(accuracyValue);
+                col.appendChild(totalValue);
+                
+                riskAccuracyContainer.appendChild(col);
+            }
+            
+            // Update recent validations
+            const recentValidationsContainer = document.getElementById('recent-validations');
+            recentValidationsContainer.innerHTML = '';
+            
+            if (stats.recent_validations.length === 0) {
+                recentValidationsContainer.innerHTML = '<p class="text-center">No validations available yet</p>';
+            } else {
+                stats.recent_validations.forEach(validation => {
+                    const validationItem = document.createElement('div');
+                    validationItem.className = `prediction-item ${validation.was_correct ? 'correct' : 'incorrect'}`;
+                    
+                    const header = document.createElement('div');
+                    header.className = 'd-flex justify-content-between align-items-center';
+                    
+                    const location = document.createElement('h5');
+                    location.className = 'mb-0';
+                    location.textContent = validation.location;
+                    
+                    const badge = document.createElement('span');
+                    badge.className = `badge ${validation.was_correct ? 'bg-success' : 'bg-danger'}`;
+                    badge.textContent = validation.was_correct ? 'Correct' : 'Incorrect';
+                    
+                    header.appendChild(location);
+                    header.appendChild(badge);
+                    
+                    const details = document.createElement('div');
+                    details.className = 'small mt-2';
+                    details.innerHTML = `
+                        <strong>Risk Level:</strong> ${capitalizeFirstLetter(validation.risk_level)} | 
+                        <strong>Formation Chance:</strong> ${validation.formation_chance}% | 
+                        <strong>Distance Error:</strong> ${validation.distance_error_km ? validation.distance_error_km.toFixed(1) + ' km' : 'N/A'}
+                    `;
+                    
+                    const notes = document.createElement('div');
+                    notes.className = 'mt-2 text-muted';
+                    notes.textContent = validation.notes;
+                    
+                    const time = document.createElement('div');
+                    time.className = 'mt-2 text-muted small text-end';
+                    time.textContent = new Date(validation.prediction_time).toLocaleString();
+                    
+                    validationItem.appendChild(header);
+                    validationItem.appendChild(details);
+                    validationItem.appendChild(notes);
+                    validationItem.appendChild(time);
+                    
+                    recentValidationsContainer.appendChild(validationItem);
+                });
+            }
+        }
+        
+        function setAccuracyColor(element, accuracy) {
+            element.classList.remove('low-accuracy', 'medium-accuracy', 'high-accuracy');
+            
+            if (accuracy < 40) {
+                element.classList.add('low-accuracy');
+            } else if (accuracy < 70) {
+                element.classList.add('medium-accuracy');
+            } else {
+                element.classList.add('high-accuracy');
+            }
+        }
+        
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+
+        /* ── SPC Ground Truth ── */
+        let _spcReports = [];
+
+        function spcStatusHtml(s) {
+            if (s === 'caught')    return '<span class="spc-status-caught">CAUGHT</span>';
+            if (s === 'near_miss') return '<span class="spc-status-near_miss">NEAR MISS</span>';
+            if (s === 'maintenance') return '<span class="spc-status-maintenance" title="CALM was offline — not counted">UNDER MAINTENANCE</span>';
+            return '<span class="spc-status-missed">MISSED</span>';
+        }
+
+        function efHtml(ef) {
+            if (!ef || ef === 'Unknown') return '<span class="text-muted">UNK</span>';
+            const color = ef >= 'EF3' ? 'var(--red)' : ef >= 'EF1' ? 'var(--yellow)' : '#eab308';
+            return `<span style="color:${color};font-weight:700;">${ef}</span>`;
+        }
+
+        function renderSpcReports() {
+            const statusFilter = document.getElementById('spc-status').value;
+            const filtered = statusFilter ? _spcReports.filter(r => r.status === statusFilter) : _spcReports;
+            const tbody = document.getElementById('spc-tbody');
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">No SPC tornado reports found for this period.</td></tr>';
+                return;
+            }
+
+            const riskColors = { extreme:'#7f1d1d', high:'#dc2626', moderate:'#f97316', low:'#eab308', 'very-low':'#166534' };
+
+            tbody.innerHTML = filtered.map(r => {
+                const pred = r.nearest_prediction;
+                let predHtml = '<span class="text-muted" style="font-size:12px;">None within 250 km</span>';
+                if (pred) {
+                    const c = riskColors[pred.risk_level] || '#aaa';
+                    predHtml = `<span style="color:${c};font-weight:700;">${(pred.risk_level||'').toUpperCase()}</span> — ${pred.location||''}
+                        <div class="spc-near-pred"><span class="dist">${pred.distance_km} km</span> from report${pred.probability != null ? ` &nbsp;|&nbsp; ${Math.round(pred.probability*100)}% prob` : ''}</div>`;
+                }
+                const casStyle = r.fatalities > 0 ? 'color:var(--red);font-weight:700;' : '';
+                const injStyle = r.injuries > 0 ? 'color:var(--yellow);' : '';
+                const comment = (r.comments || '').replace(/"/g, '&quot;');
+                return `<tr>
+                    <td>${r.date}</td>
+                    <td>${r.time || '—'}</td>
+                    <td>${r.county ? r.county + ', ' : ''}${r.state}</td>
+                    <td>${efHtml(r.ef_rating)}</td>
+                    <td>${r.path_length_mi > 0 ? r.path_length_mi : '—'}</td>
+                    <td>${r.path_width_yd > 0 ? r.path_width_yd : '—'}</td>
+                    <td style="${casStyle}">${r.fatalities}</td>
+                    <td style="${injStyle}">${r.injuries}</td>
+                    <td>${spcStatusHtml(r.status)}</td>
+                    <td style="min-width:180px;">${predHtml}</td>
+                    <td class="comments-cell" title="${comment}" onclick="this.classList.toggle('expanded')">${r.comments || '<span class=\'text-muted\'>—</span>'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function loadSpcReports() {
+            const days = document.getElementById('spc-days').value;
+            document.getElementById('spc-tbody').innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">Loading…</td></tr>';
+
+            fetch(`/api/spc/reports?days=${days}`)
+                .then(r => r.json())
+                .then(d => {
+                    if (d.status !== 'success') return;
+                    _spcReports = d.reports || [];
+
+                    const detRate  = d.total ? Math.round((d.caught / d.total) * 100) : null;
+                    const covRate  = d.total ? Math.round(((d.caught + d.near_miss) / d.total) * 100) : null;
+
+                    const metricClass = (v, g, w, higher) => {
+                        if (v == null) return '';
+                        return higher ? (v >= g ? 'good' : v >= w ? 'warn' : 'bad')
+                                      : (v <= g ? 'good' : v <= w ? 'warn' : 'bad');
+                    };
+
+                    document.getElementById('spc-metrics').innerHTML = [
+                        { lbl: 'SPC Tornadoes',        val: d.total,    cls: '' },
+                        { lbl: 'Caught (≤100 km)',      val: d.caught,   cls: d.caught > 0 ? 'good' : 'bad' },
+                        { lbl: 'Near Miss (100–250 km)', val: d.near_miss, cls: d.near_miss > 0 ? 'warn' : '' },
+                        { lbl: 'Missed',               val: d.missed,   cls: d.missed > 0 ? 'bad' : 'good' },
+                        { lbl: 'Under Maintenance',    val: d.maintenance || 0, cls: '' },
+                        { lbl: 'Detection Rate',       val: detRate != null ? detRate + '%' : 'N/A', cls: metricClass(detRate, 60, 30, true) },
+                        { lbl: 'Coverage Rate',        val: covRate != null ? covRate + '%' : 'N/A', cls: metricClass(covRate, 75, 50, true) },
+                    ].map(m => `<div class="spc-metric-card"><div class="val ${m.cls}">${m.val}</div><div class="lbl">${m.lbl}</div></div>`).join('');
+
+                    renderSpcReports();
+                })
+                .catch(() => {
+                    document.getElementById('spc-tbody').innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">Failed to load SPC reports.</td></tr>';
+                });
+        }
+
+        document.getElementById('spc-days').addEventListener('change', loadSpcReports);
+        document.getElementById('spc-status').addEventListener('change', renderSpcReports);
+        loadSpcReports();
+    </script>
+</body>
+</html> 

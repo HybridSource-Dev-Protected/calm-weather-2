@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - CALM Weather</title>
+
+    <!-- PWA meta tags -->
+    <meta name="description" content="CALM Weather Privacy Policy — what data we collect, why, and how to request deletion.">
+    <meta name="theme-color" content="#0a0e17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CALM">
+
+    <!-- PWA icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/logo.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo.jpg') }}">
+
+    <!-- Stylesheets -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+
+    <style>
+        :root {
+            --dark-bg: #121826;
+            --dark-card: #1c2436;
+            --dark-accent: #2a3349;
+            --dark-text: #f3f4f6;
+            --dark-text-secondary: #9ca3af;
+            --dark-border: #374151;
+            --dark-blue: #3b82f6;
+            --dark-green: #10b981;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            line-height: 1.75;
+        }
+
+        .policy-container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 0.25rem;
+        }
+
+        .last-updated {
+            color: var(--dark-text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 2.5rem;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-blue);
+            margin-top: 2.25rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        p, li {
+            color: var(--dark-text);
+        }
+
+        ul {
+            padding-left: 1.4rem;
+        }
+
+        li {
+            margin-bottom: 0.3rem;
+        }
+
+        a {
+            color: var(--dark-blue);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .disclaimer-box {
+            background-color: var(--dark-accent);
+            border-left: 4px solid var(--dark-blue);
+            border-radius: 0.375rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            color: var(--dark-text-secondary);
+        }
+
+        .nav-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--dark-text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 2rem;
+            transition: color 0.15s;
+        }
+
+        .nav-back:hover {
+            color: var(--dark-text);
+            text-decoration: none;
+        }
+
+        footer {
+            margin-top: 4rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--dark-border);
+            color: var(--dark-text-secondary);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="policy-container">
+
+    <a href="/" class="nav-back">&#8592; Back to CALM</a>
+
+    <h1>Privacy Policy</h1>
+    <p class="last-updated">Last updated: May 8, 2026</p>
+
+    <div class="disclaimer-box">
+        <strong>CALM is an experimental tornado risk-assessment tool.</strong>
+        It is not an official National Weather Service (NWS) product and does
+        not issue official warnings. Always rely on NWS for life-safety
+        decisions.
+    </div>
+
+    <h2>Who we are</h2>
+    <p>
+        CALM Weather ("CALM," "we," "our") operates the mobile app and website
+        at <a href="https://calmweather.io">calmweather.io</a>. CALM provides
+        proximity-based tornado risk estimates using machine-learning analysis
+        of NEXRAD radar data. For privacy questions or data requests, contact
+        us at <a href="mailto:support@calmweather.io">support@calmweather.io</a>.
+    </p>
+
+    <h2>What data we collect</h2>
+    <p>CALM collects the minimum data needed to deliver push notifications and
+    run the service. We do not require account creation, and we do not collect
+    your name, email address, or payment information in the current version of
+    the app.</p>
+
+    <p>Specifically, we collect:</p>
+    <ul>
+        <li>
+            <strong>Location coordinates (latitude &amp; longitude)</strong> —
+            submitted when you register for proximity push notifications.
+            We use these to determine whether an elevated tornado risk estimate
+            is relevant to your location. These coordinates are stored on our
+            servers.
+        </li>
+        <li>
+            <strong>Expo push token &amp; device ID</strong> — a unique
+            identifier generated by your device and the Expo notification
+            service. We use this to route push notifications to your device.
+            We do not use it to track you across apps or websites.
+        </li>
+        <li>
+            <strong>Platform</strong> — whether your device is iOS or Android,
+            so we can send the correct notification format.
+        </li>
+        <li>
+            <strong>Server logs</strong> — standard web-server logs containing
+            IP address, user-agent string, and request timestamps. These are
+            retained for operational and security purposes.
+        </li>
+    </ul>
+
+    <p>We do <strong>not</strong> collect: name, email address, password,
+    contacts, photos, microphone, camera, browsing history, or any
+    financial information.</p>
+    <p>We do <strong>not</strong> use any third-party analytics SDKs
+    (no Mixpanel, Amplitude, Firebase Analytics, or similar).</p>
+
+    <h2>Why we collect it</h2>
+    <ul>
+        <li>
+            <strong>Location</strong> — to determine whether a tornado risk
+            estimate from CALM's model overlaps your registered location, so
+            we can send you a relevant alert rather than a region-wide blast.
+        </li>
+        <li>
+            <strong>Push token &amp; device ID</strong> — to deliver
+            notifications to your device. Without a valid token we cannot
+            reach you.
+        </li>
+        <li>
+            <strong>Server logs</strong> — routine operational monitoring,
+            abuse prevention, and debugging.
+        </li>
+    </ul>
+
+    <h2>How long we keep it</h2>
+    <p>
+        Push tokens and location coordinates are retained until the token is
+        pruned by our maintenance process (typically when a token has expired
+        or the device has unregistered) or until you request deletion (see
+        below). Server logs are retained for up to 90 days and then
+        automatically purged.
+    </p>
+    <p>
+        We do not have a fixed retention deadline for registered location data
+        beyond the token-expiry lifecycle. If you want your data removed sooner,
+        submit a deletion request at any time.
+    </p>
+
+    <h2>Who we share it with</h2>
+    <p>
+        We do not sell your data. We share it only to the extent necessary to
+        operate the service:
+    </p>
+    <ul>
+        <li>
+            <strong>Expo (Expo Inc.)</strong> — your push token is transmitted
+            to Expo's push notification service to route alerts to your device.
+            Expo's privacy practices are described at
+            <a href="https://expo.dev/privacy" target="_blank" rel="noopener">expo.dev/privacy</a>.
+        </li>
+        <li>
+            <strong>Weather data providers (outbound only)</strong> — when
+            generating a risk estimate or fetching forecast data for your area,
+            CALM sends latitude/longitude to the following public-domain
+            services: the National Weather Service API (api.weather.gov),
+            NOAA's HRRR model endpoint, and Open-Meteo (open-meteo.com).
+            These are outbound API calls; none of these services receive your
+            push token or device ID.
+        </li>
+        <li>
+            <strong>Hosting infrastructure</strong> — our server runs on cloud
+            infrastructure. The hosting provider may process IP addresses and
+            server logs in the course of providing compute and networking
+            services.
+        </li>
+        <li>
+            <strong>Legal requirements</strong> — we may disclose data if
+            required by law, court order, or to protect the rights and safety
+            of users or the public.
+        </li>
+    </ul>
+
+    <h2>Your rights and choices</h2>
+
+    <p><strong>Opt out of notifications at any time</strong> — open your
+    device Settings, find CALM, and revoke notification permission. This stops
+    future push notifications. To also remove your stored token and location
+    from our servers, send a deletion request (see below).</p>
+
+    <p><strong>Access and deletion (CCPA / GDPR)</strong> — regardless of
+    where you live, you may:</p>
+    <ul>
+        <li>Request a copy of the data we hold associated with your device ID
+        or push token.</li>
+        <li>Request deletion of your push token, device ID, and associated
+        location coordinates from our database.</li>
+        <li>Object to or restrict processing of your location data.</li>
+    </ul>
+    <p>
+        To exercise any of these rights, email
+        <a href="mailto:support@calmweather.io">support@calmweather.io</a>
+        with "Privacy Request" in the subject line. Include your device ID or
+        push token if you have it (visible in the app's settings screen), so
+        we can locate your record. We will respond within 30 days.
+    </p>
+
+    <p>
+        <strong>California residents (CCPA/CPRA)</strong> — you have the
+        right to know, the right to delete, the right to opt-out of sale
+        (we do not sell data), and the right to non-discrimination for
+        exercising these rights.
+    </p>
+    <p>
+        <strong>EU / UK residents (GDPR / UK GDPR)</strong> — our legal basis
+        for processing your location and push token is your consent, given
+        when you grant notification permission in the app. You may withdraw
+        consent at any time by revoking notification permission on your device
+        and/or requesting deletion. If you believe we have processed your data
+        unlawfully, you may lodge a complaint with your local supervisory
+        authority.
+    </p>
+
+    <h2>Children</h2>
+    <p>
+        CALM is not directed at children under 13 years of age. We do not
+        knowingly collect personal data from children under 13. If you believe
+        a child under 13 has submitted data through CALM, contact us at
+        <a href="mailto:support@calmweather.io">support@calmweather.io</a>
+        and we will delete it promptly.
+    </p>
+
+    <h2>Security</h2>
+    <p>
+        Push tokens and location data are stored in a server-side database
+        accessible only to CALM's backend service. We use HTTPS for all data
+        in transit. No system is perfectly secure; we encourage you to limit
+        location precision by using an approximate location if your device
+        supports it.
+    </p>
+
+    <h2>Changes to this policy</h2>
+    <p>
+        If we make material changes to what data we collect or how we use it,
+        we will update the "Last updated" date at the top of this page and,
+        where feasible, notify registered users via an in-app notification.
+        Continued use of the app after a policy update constitutes acceptance
+        of the revised policy.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+        Privacy requests and questions:<br>
+        <a href="mailto:support@calmweather.io">support@calmweather.io</a>
+    </p>
+    <p>
+        General inquiries:<br>
+        <a href="mailto:support@calmweather.io">support@calmweather.io</a>
+    </p>
+
+    <footer>
+        &copy; 2026 CALM Weather &mdash; calmweather.io &mdash;
+        <a href="/terms">Terms of Service</a> &mdash;
+        <a href="/privacy">Privacy Policy</a><br>
+        CALM is an experimental tornado risk-assessment tool and is not
+        affiliated with or endorsed by the National Weather Service.
+    </footer>
+
+</div>
+
+</body>
+</html>

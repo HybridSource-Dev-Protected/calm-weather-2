@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1a1d22" />
+  <title>CALM — Live Tornado Risk Map & Severe Weather Tracker</title>
+  <meta name="description" content="Free real-time tornado risk map for the United States: live NEXRAD radar, official NWS warnings, GOES satellite lightning, and storm risk estimates from weather and radar data updated every scan." />
+  <link rel="canonical" href="https://calmweather.io/" />
+  <!-- Open Graph / Twitter cards -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CALM" />
+  <meta property="og:title" content="CALM — Live Tornado Risk Map & Severe Weather Tracker" />
+  <meta property="og:description" content="Real-time tornado risk estimates, live radar, NWS alerts, and satellite lightning — free, in your browser." />
+  <meta property="og:url" content="https://calmweather.io/" />
+  <meta property="og:image" content="https://calmweather.io/static/images/calm-logo.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="CALM — Live Tornado Risk Map & Severe Weather Tracker" />
+  <meta name="twitter:description" content="Real-time tornado risk estimates, live radar, NWS alerts, and satellite lightning — free, in your browser." />
+  <meta name="twitter:image" content="https://calmweather.io/static/images/calm-logo.png" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"CALM","alternateName":"Climate Assessment & Logging Monitor","url":"https://calmweather.io/","applicationCategory":"Weather","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Real-time tornado risk map with live NEXRAD radar, NWS warnings, GOES satellite lightning, and storm risk estimates from weather and radar data for the United States."}
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P6GCMR5CRR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-P6GCMR5CRR');
+  </script>
+  <link rel="icon" type="image/jpeg" href="/preview/favicon" />
+  <link rel="apple-touch-icon" href="/static/images/calm-logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/calm-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Archivo+Narrow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; padding: 0; background: #1a1d22; }
+    body { font-family: "Inter Tight", -apple-system, system-ui, sans-serif; }
+    @keyframes calmPulse {
+      0%   { box-shadow: 0 0 0 0 currentColor; }
+      70%  { box-shadow: 0 0 0 8px rgba(0,0,0,0); }
+      100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); }
+    }
+    /* Radar-sweep loading animation — thematic for a weather app.
+       A conic-gradient fades from the accent colour to transparent and rotates
+       360° continuously, producing a clean radar-beam effect. */
+    @keyframes calmRadarSweep {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    /* Centre-dot pulse that pairs with the radar sweep. */
+    @keyframes calmRadarPing {
+      0%   { transform: scale(0.8); opacity: 0.9; }
+      70%  { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(0.8); opacity: 0; }
+    }
+    /* Three bouncing dots for inline loading text. */
+    @keyframes calmDotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40%           { transform: translateY(-4px); opacity: 1; }
+    }
+    /* In-app alert toast slide-in. */
+    @keyframes calmToastIn {
+      0%   { transform: translateY(-14px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.28); border-radius: 5px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    #root { padding-top: 0; }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin=""></script>
+  <style>
+    .leaflet-popup-content-wrapper { font-family: "Inter Tight", system-ui, sans-serif; border-radius: 8px; }
+    .leaflet-popup-content { margin: 10px 14px; }
+    .leaflet-container { font-family: "Inter Tight", system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>
+    <h1>CALM — Live Tornado Risk Map &amp; Severe Weather Tracker</h1>
+    <p>CALM combines live NEXRAD radar, official National Weather Service warnings, GOES satellite lightning, and tornado risk estimates from weather and radar data on one free real-time map of the United States. The interactive map requires JavaScript — or explore the
+    <a href="/tornado">tornado tracker</a>, <a href="/stats">accuracy statistics</a>, and <a href="/about">how CALM works</a>.</p>
+  </noscript>
+
+  <!-- Component scripts — loaded and transpiled by Babel Standalone at runtime.
+       Order matters: dependencies must appear before dependents.
+       Absolute paths avoid URL resolution issues with Babel's XHR loader. -->
+  <script type="text/babel" data-presets="react" src="/preview/js/constants.js?v=20260826a"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/utils.js?v=20260731b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/hooks.js?v=20260731b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/MapIllustration.js?v=20260731b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/LiveRadarMap.js?v=20260826c"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/Chip.js?v=20260731b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/TopBar.js?v=20261222b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/MapControls.js?v=20260731b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/StormPanel.js?v=20261222b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/AlertOverlay.js?v=20260731b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/AlertsScreen.js?v=20261222b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/narrativeLib.js?v=20260731b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/DetailScreen.js?v=20260826a"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/StatsScreen.js?v=20261222b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/AboutScreen.js?v=20261222c"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/TermsScreen.js?v=20261222b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/TweaksPanel.js?v=20260731b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/LocationInspectModal.js?v=20260826a"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/SpcOutlookModal.js?v=20260731b"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/MapScreen.js?v=20260826c"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/LightningCard.js?v=20260815c"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/HomeScreen.js?v=20261222c"></script>
+  <script type="text/babel" data-presets="react" src="/preview/js/App.js?v=20261222b"></script>
+</body>
+</html>

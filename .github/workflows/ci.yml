@@ -1,0 +1,45 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:   # release.yml starts this on the release PR
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+jobs:
+  app:
+    name: App tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the image that ships
+        run: docker build -t calm-app .
+      - name: Run the test suite inside it
+        run: docker run --rm calm-app python -m pytest tests -q -p no:cacheprovider
+      - name: Start it and check the version it reports
+        run: |
+          docker run -d --name smoke calm-app
+          for _ in $(seq 1 45); do
+            docker exec smoke curl -fsS http://localhost:5000/health > health.json 2>/dev/null && break
+            sleep 2
+          done
+          cat health.json
+          grep -q "\"version\":\"$(cat version.txt)\"" health.json || { docker logs --tail 50 smoke; exit 1; }
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -f nginx/Dockerfile -t calm-web .
+  scripts:
+    name: Deploy script
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash tests/deploy_release_test.sh
