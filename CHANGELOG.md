@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.0](https://github.com/HybridSource-Dev-Protected/calm-weather-2/compare/v1.1.4...v1.2.0) (2027-01-02)
+
+
+### New
+
+* add spotter reports ([#9](https://github.com/HybridSource-Dev-Protected/calm-weather-2/issues/9)) ([ee7390d](https://github.com/HybridSource-Dev-Protected/calm-weather-2/commit/ee7390daa6fdd260803373eddd210db457ece067))
+* add the CALM web app ([a22b181](https://github.com/HybridSource-Dev-Protected/calm-weather-2/commit/a22b181f18dc24b3f548cc7df89442c58221bbe9))
+* add the CALM web app ([2d72a35](https://github.com/HybridSource-Dev-Protected/calm-weather-2/commit/2d72a35802f8d8a2e78941f007a25e93fa701192))
+
+
+### Documentation
+
+* add a contributing guide ([#7](https://github.com/HybridSource-Dev-Protected/calm-weather-2/issues/7)) ([ab61caf](https://github.com/HybridSource-Dev-Protected/calm-weather-2/commit/ab61caf8710fabd90a01b5978f4d42afa1f08eed))
+
 ## [1.1.4](https://github.com/darkmatter91/calmweatherio/compare/v1.1.3...v1.1.4) (2026-12-23)
 
 
